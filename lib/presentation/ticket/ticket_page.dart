@@ -116,11 +116,14 @@ class _TicketPageState extends State<TicketPage> {
                     LiveSymbolBuilder(
                       symbol: widget.symbol,
                       builder: (context, live) {
-                        return Text(
-                          formatMoney(live.ltp),
-                          style: AppTheme.number.copyWith(
-                            fontSize: 32,
-                            color: AppTheme.signColor(live.change.paise),
+                        return TickFlash(
+                          paise: live.ltp.paise,
+                          child: Text(
+                            formatMoney(live.ltp),
+                            style: AppTheme.number.copyWith(
+                              fontSize: 32,
+                              color: AppTheme.signColor(live.change.paise),
+                            ),
                           ),
                         );
                       },

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/app/dependencies.dart';
 import 'package:trading_app/app/trading_app.dart';
 import 'package:trading_app/core/money.dart';
+import 'package:trading_app/core/theme.dart';
 import 'package:trading_app/domain/catalog.dart';
 import 'package:trading_app/domain/models.dart';
 import 'package:trading_app/presentation/holdings/holdings_page.dart';
@@ -356,6 +357,47 @@ void main() {
     expect(find.text('20 ticks/s feed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('an up tick flashes green and a down tick flashes red', (
+    tester,
+  ) async {
+    final deps = AppDependencies.inMemory();
+    addTearDown(deps.feed.dispose);
+    final active = deps.watchlists.active!;
+    for (final symbol in [...active.symbols]) {
+      if (symbol != 'RELIANCE') {
+        deps.watchlists.removeSymbol(active.id, symbol);
+      }
+    }
+
+    await tester.pumpWidget(TradingApp(dependencies: deps));
+    final open = deps.feed.current('RELIANCE').ltp.paise;
+
+    deps.feed.debugSetLtp('RELIANCE', Money(open + 50));
+    await tester.pump();
+    expect(_flashColor(tester), AppTheme.upFlash);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_flashColor(tester), Colors.transparent);
+
+    deps.feed.debugSetLtp('RELIANCE', Money(open - 50));
+    await tester.pump();
+    expect(_flashColor(tester), AppTheme.downFlash);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Color? _flashColor(WidgetTester tester) {
+  final container = tester.widget<AnimatedContainer>(
+    find.descendant(
+      of: find.byKey(const ValueKey('RELIANCE')),
+      matching: find.byType(AnimatedContainer),
+    ),
+  );
+  return (container.decoration! as BoxDecoration).color;
 }
 
 int _shownTotal(AppDependencies deps) {

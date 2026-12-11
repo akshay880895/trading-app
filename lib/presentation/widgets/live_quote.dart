@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/app_scope.dart';
 import 'package:trading_app/core/money.dart';
@@ -23,6 +25,58 @@ class LiveSymbolBuilder extends StatelessWidget {
     return ValueListenableBuilder<StockQuote>(
       valueListenable: feed.watch(symbol),
       builder: (context, quote, child) => builder(context, quote),
+    );
+  }
+}
+
+/// Brief green or red wash on the last price. Green means this tick rose,
+/// red means it fell. The text color stays tied to the move from the open.
+class TickFlash extends StatefulWidget {
+  const TickFlash({super.key, required this.paise, required this.child});
+
+  final int paise;
+  final Widget child;
+
+  @override
+  State<TickFlash> createState() => _TickFlashState();
+}
+
+class _TickFlashState extends State<TickFlash> {
+  static const _hold = Duration(milliseconds: 240);
+  Color _color = Colors.transparent;
+  Timer? _timer;
+
+  @override
+  void didUpdateWidget(TickFlash oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.paise == widget.paise) return;
+    _timer?.cancel();
+    _color = widget.paise > oldWidget.paise
+        ? AppTheme.upFlash
+        : AppTheme.downFlash;
+    _timer = Timer(_hold, () {
+      if (!mounted) return;
+      setState(() => _color = Colors.transparent);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOut,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      decoration: BoxDecoration(
+        color: _color,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: widget.child,
     );
   }
 }
@@ -89,11 +143,14 @@ class LiveQuoteTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        formatMoney(quote.ltp),
-                        style: AppTheme.number.copyWith(
-                          fontSize: 15,
-                          color: color,
+                      TickFlash(
+                        paise: quote.ltp.paise,
+                        child: Text(
+                          formatMoney(quote.ltp),
+                          style: AppTheme.number.copyWith(
+                            fontSize: 15,
+                            color: color,
+                          ),
                         ),
                       ),
                     ],

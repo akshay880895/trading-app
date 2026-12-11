@@ -9,6 +9,8 @@ class AppTheme {
   static const muted = Color(0xFF8EA0B5);
   static const up = Color(0xFF1FBF75);
   static const down = Color(0xFFFF5C6C);
+  static const upFlash = Color(0x591FBF75);
+  static const downFlash = Color(0x59FF5C6C);
   static const accent = Color(0xFF6C9BFF);
 
   static const number = TextStyle(

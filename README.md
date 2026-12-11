@@ -1,6 +1,14 @@
 # Trading
 
-A Flutter trading app for a fixed list of 10 stocks. Prices come from one in-app mock feed. Watchlists, wallet, holdings, and orders are stored on the device.
+Flutter trading assignment. One mock market feed powers watchlists, live prices, a buy/sell ticket, and holdings for these 10 stocks: RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK.
+
+Watchlists, the wallet, holdings, and orders stay on the device. There is no backend.
+
+## Submission
+
+- Source: this public repository.
+- Run: `flutter pub get` then `flutter run`. No API keys, code generation, or other setup. Flutter stable is enough.
+- Walkthrough: record the steps at the bottom of this file and attach that video to the submission. The video is not stored in the repo.
 
 ## Run
 
